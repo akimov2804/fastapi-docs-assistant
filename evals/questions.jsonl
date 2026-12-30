@@ -1,0 +1,39 @@
+{"q": "браузер ругается что запрос с другого домена запрещён", "pages": ["tutorial/cors.md"]}
+{"q": "как отправить письмо после того как ответ уже ушёл клиенту", "pages": ["tutorial/background-tasks.md"]}
+{"q": "как принять файл от пользователя", "pages": ["tutorial/request-files.md"]}
+{"q": "можно ли в одном запросе передать и файл и поля формы", "pages": ["tutorial/request-forms-and-files.md"]}
+{"q": "как сделать параметр в url необязательным", "pages": ["tutorial/query-params.md", "tutorial/query-params-str-validations.md"]}
+{"q": "ограничить длину строки в query параметре", "pages": ["tutorial/query-params-str-validations.md"]}
+{"q": "проверить что число в пути больше нуля", "pages": ["tutorial/path-params-numeric-validations.md"]}
+{"q": "вернуть 404 если запись не найдена", "pages": ["tutorial/handling-errors.md"]}
+{"q": "как не отдавать пароль в ответе", "pages": ["tutorial/response-model.md", "tutorial/extra-models.md"]}
+{"q": "как поменять код ответа на 201", "pages": ["tutorial/response-status-code.md", "advanced/response-change-status-code.md", "advanced/additional-status-codes.md"]}
+{"q": "авторизация по jwt токену", "pages": ["tutorial/security/oauth2-jwt.md"]}
+{"q": "простой вход по логину и паролю через окно браузера", "pages": ["advanced/security/http-basic-auth.md"]}
+{"q": "разные права доступа для разных пользователей", "pages": ["advanced/security/oauth2-scopes.md"]}
+{"q": "подключить базу данных", "pages": ["tutorial/sql-databases.md"]}
+{"q": "закрыть сессию бд после запроса", "pages": ["tutorial/dependencies/dependencies-with-yield.md", "tutorial/sql-databases.md"]}
+{"q": "загрузить ml модель один раз при старте приложения", "pages": ["advanced/lifespan.md"]}
+{"q": "разбить большое приложение на несколько файлов", "pages": ["tutorial/bigger-applications.md"]}
+{"q": "когда писать async def, а когда просто def", "pages": ["async.md"]}
+{"q": "запустить в докере", "pages": ["deployment/docker.md"]}
+{"q": "сколько воркеров запускать на сервере", "pages": ["deployment/server-workers.md", "deployment/concepts.md", "deployment/docker.md"]}
+{"q": "приложение за nginx, swagger не открывается с префиксом", "pages": ["advanced/behind-a-proxy.md"]}
+{"q": "читать настройки из .env файла", "pages": ["advanced/settings.md"]}
+{"q": "подменить зависимость в тестах", "pages": ["advanced/testing-dependencies.md"]}
+{"q": "как тестировать вебсокеты", "pages": ["advanced/testing-websockets.md"]}
+{"q": "чат в реальном времени", "pages": ["advanced/websockets.md"]}
+{"q": "отдавать ответ модели по кускам, как в chatgpt", "pages": ["tutorial/server-sent-events.md", "advanced/stream-data.md", "tutorial/stream-json-lines.md", "advanced/custom-response.md"]}
+{"q": "раздавать картинки и css", "pages": ["tutorial/static-files.md"]}
+{"q": "рендерить html страницы через jinja", "pages": ["advanced/templates.md"]}
+{"q": "обновить только часть полей записи", "pages": ["tutorial/body-updates.md"]}
+{"q": "спрятать документацию swagger на проде", "pages": ["how-to/conditional-openapi.md"]}
+{"q": "засечь время выполнения каждого запроса", "pages": ["tutorial/middleware.md"]}
+{"q": "прочитать куки из запроса", "pages": ["tutorial/cookie-params.md", "tutorial/cookie-param-models.md"]}
+{"q": "сохранить datetime в json", "pages": ["tutorial/encoder.md", "tutorial/extra-data-types.md"]}
+{"q": "сгенерировать клиент для фронтенда на typescript", "pages": ["advanced/generate-clients.md"]}
+{"q": "перейти со старой версии pydantic", "pages": ["how-to/migrate-from-pydantic-v1-to-pydantic-v2.md"]}
+{"q": "какая сегодня погода в Казани", "pages": []}
+{"q": "напиши стих про осень", "pages": []}
+{"q": "как в Django сделать миграцию", "pages": []}
+{"q": "кто выиграл чемпионат мира по футболу", "pages": []}
