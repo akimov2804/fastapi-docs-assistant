@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Скачивает русскую документацию FastAPI (MIT) в data/docs.
-# Коммит зафиксирован, чтобы оценка на evals/questions.jsonl не плавала.
+# Downloads the Russian FastAPI docs (MIT) into data/docs.
+# The commit is pinned to keep the scores on evals/questions.jsonl comparable.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 COMMIT=${1:-0a3e1fb457630be2825290c25cb681d915560c32}
@@ -14,4 +14,4 @@ git -C "$tmp" checkout -q FETCH_HEAD
 mkdir -p data
 rm -rf data/docs
 cp -r "$tmp/docs/ru/docs" data/docs
-echo "Страниц: $(find data/docs -name '*.md' | wc -l)"
+echo "Pages: $(find data/docs -name '*.md' | wc -l)"

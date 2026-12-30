@@ -1,8 +1,8 @@
-"""Оценка поиска и ответов на evals/questions.jsonl.
+"""Scores search and answers on evals/questions.jsonl.
 
-python -m evals.run                  поиск: text, vector, hybrid
-python -m evals.run --modes text     только полнотекст, модель не нужна
-python -m evals.run --answers        ответы ассистента целиком, нужна чат-модель
+python -m evals.run                  search: text, vector, hybrid
+python -m evals.run --modes text     full-text only, no model needed
+python -m evals.run --answers        complete answers, needs a chat model
 """
 
 import argparse
@@ -25,14 +25,14 @@ def retrieval(pool, llm, items, mode, verbose):
         ranks.append(rank)
         first += rank == 1
         if verbose and not rank:
-            print(f"  мимо: {item['q']} -> {pages[:3]}")
+            print(f"  miss: {item['q']} -> {pages[:3]}")
     n = len(items)
     hit, mrr = sum(r > 0 for r in ranks) / n, sum(1 / r for r in ranks if r) / n
     print(f"{mode:7} hit@1 {first / n:.2f}  hit@5 {hit:.2f}  MRR {mrr:.2f}")
 
 
 def answers(pool, llm, items, verbose):
-    """По теме: среди источников есть нужная страница. Не по теме: источников нет."""
+    """On topic: the right page is among the sources. Off topic: no sources."""
     agent, right, refused = Agent(pool, llm), 0, 0
     for item in items:
         urls = {s["url"].split("#")[0] for s in agent.ask(item["q"])["sources"]}
@@ -40,16 +40,16 @@ def answers(pool, llm, items, verbose):
         right += ok and bool(item["pages"])
         refused += ok and not item["pages"]
         if verbose and not ok:
-            print(f"  мимо: {item['q']} -> {sorted(urls)}")
+            print(f"  miss: {item['q']} -> {sorted(urls)}")
     on_topic = sum(bool(i["pages"]) for i in items)
-    print(f"нужная страница в источниках: {right} из {on_topic}, отказ не по теме: {refused} из {len(items) - on_topic}")
+    print(f"right page cited: {right} of {on_topic}, off-topic refused: {refused} of {len(items) - on_topic}")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--modes", nargs="+", default=["text", "vector", "hybrid"], choices=["text", "vector", "hybrid"])
     p.add_argument("--answers", action="store_true")
-    p.add_argument("-v", action="store_true", help="показать промахи")
+    p.add_argument("-v", action="store_true", help="print misses")
     args = p.parse_args()
     items = [json.loads(line) for line in QUESTIONS.read_text("utf-8").splitlines()]
     pool, llm = make_pool(max_size=1), LLM()

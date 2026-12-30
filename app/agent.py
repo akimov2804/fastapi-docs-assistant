@@ -8,7 +8,7 @@ from app.config import settings
 from app.llm import LLM
 from app.search import page_url, search
 
-SYSTEM = """Ты помогаешь разработчикам с FastAPI. Отвечай по-русски, коротко, с примером кода, если он нужен.
+SYSTEM = """Ты помогаешь разработчикам с FastAPI. Отвечай на языке вопроса, коротко, с примером кода, если он нужен.
 Опирайся только на то, что вернули инструменты. Перед ответом по FastAPI всегда ищи в документации.
 После каждого утверждения из документации ставь номер источника: [1].
 Если в документации ответа нет или вопрос не про FastAPI, прямо скажи об этом и не ставь ссылок.
@@ -41,7 +41,7 @@ class Agent:
         used: list[str] = []
         messages = [{"role": "system", "content": SYSTEM}, *(history or []), {"role": "user", "content": question}]
         for step in range(settings.max_steps + 1):
-            # на последнем шаге инструменты не даём, иначе модель может искать бесконечно
+            # no tools on the last step, or the model may keep searching forever
             reply = self.llm.chat(messages, TOOLS if step < settings.max_steps else None)
             calls = reply.get("tool_calls") or []
             if not calls or step == settings.max_steps:
@@ -53,7 +53,7 @@ class Agent:
                 result = self.run_tool(name, call["function"].get("arguments"), sources)
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
 
-        # qwen и другие «думающие» модели иногда оставляют рассуждения в тексте
+        # qwen and other reasoning models sometimes leave their thoughts in the text
         answer = re.sub(r"<think>.*?</think>", "", reply.get("content") or "", flags=re.S).strip()
         cited = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
         return {
@@ -63,7 +63,7 @@ class Agent:
         }
 
     def run_tool(self, name: str, arguments: str | None, sources: list[dict]) -> str:
-        """Ошибку возвращаем текстом: модель обычно исправляет аргументы сама."""
+        """Errors go back as text so the model can fix its arguments."""
         try:
             args = json.loads(arguments or "{}")
             if name == "search_docs":

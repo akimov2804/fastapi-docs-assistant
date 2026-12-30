@@ -8,7 +8,7 @@ from tests.conftest import FakeLLM
 
 
 def client(pool, llm):
-    # lifespan не запускаем, он полез бы в настоящую базу
+    # lifespan is skipped, it would connect to the real database
     main.app.state.pool, main.app.state.agent = pool, Agent(pool, llm)
     return TestClient(main.app)
 

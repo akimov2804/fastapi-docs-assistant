@@ -25,7 +25,7 @@ PAGES = {
 
 
 class FakeLLM:
-    """Вместо модели: вектор из хешей слов и заранее заданные ответы."""
+    """Stands in for the model: vectors from word hashes and canned replies."""
 
     def __init__(self, *replies):
         self.replies, self.requests, self.embedded = list(replies), [], 0
@@ -53,7 +53,7 @@ def call(name, arguments, id="c1"):
 def pool():
     url = os.getenv("TEST_DATABASE_URL")
     if not url:
-        pytest.skip("нет TEST_DATABASE_URL")
+        pytest.skip("TEST_DATABASE_URL is not set")
     p = make_pool(url, max_size=1)
     with p.connection() as conn:
         conn.execute("DROP TABLE IF EXISTS chunks, pages")

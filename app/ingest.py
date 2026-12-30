@@ -1,4 +1,4 @@
-"""Загрузка документации в базу: python -m app.ingest data/docs"""
+"""Load the docs into the database: python -m app.ingest data/docs"""
 
 import hashlib
 import sys
@@ -19,14 +19,14 @@ BATCH = 32
 def ingest(pool: ConnectionPool, llm: LLM, root: Path) -> dict:
     files = {p.relative_to(root).as_posix(): p for p in sorted(root.rglob("*.md")) if p.name not in SKIP}
     if not files:
-        raise SystemExit(f"В {root} нет .md файлов")
+        raise SystemExit(f"No .md files in {root}")
     with pool.connection() as conn:
         known = {r["path"]: r["hash"] for r in conn.execute("SELECT path, hash FROM pages")}
     stats = {"updated": 0, "same": 0, "deleted": 0, "chunks": 0}
 
     for path, file in files.items():
         text = file.read_text("utf-8")
-        # модель в хеше: после её смены старые векторы бесполезны
+        # the model is part of the hash: old vectors are useless after switching it
         digest = hashlib.sha256(f"{settings.embed_model}\n{text}".encode()).hexdigest()
         if known.get(path) == digest:
             stats["same"] += 1

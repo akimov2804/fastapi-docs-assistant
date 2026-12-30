@@ -6,9 +6,9 @@ from app.llm import LLM
 SITE = "https://fastapi.tiangolo.com/ru/"
 FIELDS = "id, path, anchor, heading, body"
 
-# Слова через ИЛИ: в вопросе всегда есть лишние, с И почти ничего не находится.
-# ts_rank не учитывает редкость слова, и «запрос» весил бы столько же, сколько «куки».
-# Поэтому ранг по каждому слову умножаем на idf, как в BM25.
+# Words are joined with OR: questions always have extra ones, AND finds almost nothing.
+# ts_rank ignores how rare a word is, so "request" would weigh as much as "cookie".
+# Hence the rank of each word is multiplied by its idf, as in BM25.
 TEXT_SQL = f"""
 WITH words AS (
     SELECT quote_literal(lexeme)::tsquery AS word
@@ -26,7 +26,7 @@ ORDER BY score DESC, id
 LIMIT %(n)s
 """
 
-# Без HNSW: кусков пара тысяч, полный перебор занимает миллисекунды и не теряет точность
+# No HNSW: with about a thousand chunks an exact scan is fast enough and loses no recall
 VECTOR_SQL = f"SELECT {FIELDS} FROM chunks ORDER BY embedding <=> %(v)s::vector, id LIMIT %(n)s"
 
 
@@ -35,7 +35,7 @@ def vector(values: list[float]) -> str:
 
 
 def fuse(*rankings: list[dict], k: int = 60) -> list[dict]:
-    """Reciprocal rank fusion. Баллы полнотекста и косинус в разных шкалах, поэтому складываем места."""
+    """Reciprocal rank fusion. Text scores and cosine use different scales, so we combine positions."""
     score, rows = {}, {}
     for ranking in rankings:
         for place, row in enumerate(ranking, 1):
@@ -45,7 +45,7 @@ def fuse(*rankings: list[dict], k: int = 60) -> list[dict]:
 
 
 def spread(rows: list[dict], per_page: int = 2) -> list[dict]:
-    """Не больше двух кусков с одной страницы, иначе длинная страница занимает всю выдачу."""
+    """At most two chunks per page, otherwise one long page takes all the results."""
     seen, out = {}, []
     for r in rows:
         seen[r["path"]] = seen.get(r["path"], 0) + 1

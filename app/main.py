@@ -41,10 +41,10 @@ async def lifespan(app: FastAPI):
     app.state.pool.close()
 
 
-app = FastAPI(title="Ассистент по документации FastAPI", lifespan=lifespan)
+app = FastAPI(title="FastAPI docs assistant", lifespan=lifespan)
 
 
-# Обработчики обычные, не async: база и модель вызываются синхронно, FastAPI уведёт их в пул потоков
+# Plain def on purpose: DB and model calls are blocking, so FastAPI runs these in a thread pool
 @app.post("/ask")
 def ask(body: Question, request: Request) -> Answer:
     try:

@@ -1,6 +1,6 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# У всех трёх одинаковый протокол, отличаются только адрес и ключ
+# All three speak the same protocol, only the address and the key differ
 BASE_URLS = {
     "openai": "https://api.openai.com/v1",
     "ollama": "http://localhost:11434/v1",

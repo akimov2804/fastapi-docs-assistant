@@ -8,7 +8,7 @@ class LLMError(Exception):
 
 
 class LLM:
-    """Клиент к любому серверу с протоколом OpenAI."""
+    """Client for any OpenAI-compatible server."""
 
     def __init__(self, transport: httpx.BaseTransport | None = None):
         headers = {"Authorization": f"Bearer {settings.llm_api_key}"} if settings.llm_api_key else {}

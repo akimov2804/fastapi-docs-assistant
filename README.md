@@ -1,58 +1,60 @@
-# Ассистент по документации FastAPI
+# FastAPI docs assistant
 
-Отвечает на вопросы по русской документации FastAPI и даёт ссылки на разделы, из которых взял ответ. RAG без LangChain: Postgres с pgvector, FastAPI и модель через протокол OpenAI.
+[На русском](README.ru.md)
 
-## Запуск
+Answers questions about FastAPI from its Russian documentation and links to the sections it used. RAG without LangChain: Postgres with pgvector, FastAPI and any model behind an OpenAI-compatible API.
 
-Нужны Docker и [Ollama](https://ollama.com).
+## Running it
+
+You need Docker and [Ollama](https://ollama.com).
 
 ```bash
 ollama pull qwen3:8b && ollama pull bge-m3
 cp .env.example .env
-./scripts/fetch_docs.sh                                      # 128 страниц в data/docs
+./scripts/fetch_docs.sh                                      # 128 pages into data/docs
 docker compose up -d --build
 docker compose exec app python -m app.ingest data/docs
 curl localhost:8000/ask -H 'Content-Type: application/json' -d '{"question": "как настроить CORS?"}'
 ```
 
-Swagger: http://localhost:8000/docs. Для OpenAI или LiteLLM поменяйте в `.env` `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY` и имена моделей.
+Swagger: http://localhost:8000/docs. For OpenAI or LiteLLM, change `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY` and the model names in `.env`.
 
-## Как устроено
+## How it works
 
-- **Нарезка** (`chunking.py`): по заголовкам, длинные разделы по абзацам. Код внутри блока не рвётся. У куска остаётся якорь раздела, поэтому ссылка ведёт в нужное место страницы.
-- **Поиск** (`search.py`): полнотекст и векторы, результаты объединяются через RRF.
-- **Ассистент** (`agent.py`): модель сама вызывает поиск, может открыть страницу целиком или узнать версию пакета на PyPI. Не больше четырёх шагов. В ответ API попадают только источники, на которые модель сослалась.
-- **Загрузка** (`ingest.py`): повторный запуск пересчитывает только изменившиеся страницы.
+- **Chunking** (`chunking.py`): by heading, long sections by paragraph. Code blocks are never cut. Each chunk keeps its section anchor, so links lead to the right place on the page.
+- **Search** (`search.py`): full-text and vector, merged with RRF.
+- **Assistant** (`agent.py`): the model calls search itself, can open a whole page or look up a package version on PyPI. Four steps at most. The API returns only the sources the model cited.
+- **Ingest** (`ingest.py`): a second run re-embeds only the pages that changed.
 
-## Качество поиска
+## Search quality
 
-В `evals/questions.jsonl` 35 вопросов по теме, написанных так, как спрашивают люди, а не словами из документации, и 4 посторонних.
+`evals/questions.jsonl` has 35 questions on the topic, worded the way people ask rather than the way the docs are written, plus 4 unrelated ones.
 
-| Полнотекст | hit@1 | hit@5 | MRR |
+| Full-text | hit@1 | hit@5 | MRR |
 |---|---|---|---|
 | `ts_rank_cd` | 0.34 | 0.43 | 0.39 |
-| idf и не больше 2 кусков со страницы | 0.29 | 0.54 | 0.37 |
+| idf, at most 2 chunks per page | 0.29 | 0.54 | 0.37 |
 
-Осталось второе: модель получает пять кусков, так что важнее попасть в пятёрку, чем на первое место. Вопросов мало, разница в 0.03 - это один вопрос. Остальные промахи в основном из-за синонимов («вебсокеты» и WebSocket), для них нужны векторы.
+I kept the second one: the model gets five chunks, so being in the top five matters more than being first. The set is small, 0.03 is a single question. Most of the remaining misses are synonyms (Russian «вебсокеты» against WebSocket in the docs), and that is what the vectors are for.
 
 ```bash
 python -m evals.run              # text, vector, hybrid
-python -m evals.run --answers    # ответы целиком
+python -m evals.run --answers    # complete answers
 ```
 
-## Чего нет
+## What's missing
 
-- Авторизации и лимитов: наружу в таком виде не выставлять.
-- Примеры кода, которые документация подключает из отдельных файлов, в базу не попадают.
-- HNSW-индекса: кусков около 1200, полный перебор быстрый.
+- Auth and rate limits. Don't expose it as is.
+- Code samples that the docs include from separate files are not indexed.
+- An HNSW index. There are about 1,200 chunks, an exact scan is fast enough.
 
-## Тесты
+## Tests
 
 ```bash
 pip install -r requirements-dev.txt
 TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres pytest
 ```
 
-Модель в тестах подменная, база настоящая. Таблицы `pages` и `chunks` в тестовой базе удаляются.
+The model is faked, the database is real. Tests drop the `pages` and `chunks` tables in the test database.
 
-Документация FastAPI распространяется по лицензии MIT, © Sebastián Ramírez. В репозитории её нет, скачивает скрипт.
+The FastAPI documentation is MIT licensed, © Sebastián Ramírez. It is not in this repository, the script downloads it.

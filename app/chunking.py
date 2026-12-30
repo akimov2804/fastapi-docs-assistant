@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 
 HEADING = re.compile(r"^(#{1,4})\s+(.*?)\s*(?:\{\s*#([\w-]+)\s*\})?\s*$")
-# {* ../../docs_src/... *} - вставка кода из другого файла, в тексте от неё пользы нет
+# {* ../../docs_src/... *} pulls code from another file and is useless as text
 INCLUDE = re.compile(r"^\{\*.*\*\}\s*$")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 
@@ -15,7 +15,7 @@ class Chunk:
 
 
 def blocks(text: str) -> list[str]:
-    """Абзацы. Блок кода считается одним абзацем, даже если внутри есть пустые строки."""
+    """Paragraphs. A code block counts as one, even with blank lines inside."""
     out, buf, fence = [], [], None
     for line in text.splitlines():
         m = FENCE.match(line)
@@ -35,7 +35,7 @@ def blocks(text: str) -> list[str]:
 
 
 def split_page(text: str, limit: int = 1800) -> tuple[str, list[Chunk]]:
-    """Заголовок страницы и её куски. Режем по разделам, длинные разделы - по абзацам."""
+    """Page title and chunks. Split by section, long sections are split by paragraph."""
     parts = blocks("\n".join(line for line in text.splitlines() if not INCLUDE.match(line)))
     title = next((m[2] for b in parts if (m := HEADING.match(b.partition("\n")[0]))), "")
     trail, chunks, buf, anchor = [], [], [], ""
